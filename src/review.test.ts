@@ -26,6 +26,14 @@ describe("what Framer's code review reads", () => {
 
   // The second review (08-11-2026) asked how users are told what the installed script collects; 1.0.3 answers in the
   // install form itself, with a link to the published list.
+  // The field's label and help text are the words every Pulse integration uses for this setting.
+  it("labels the Self-hosted server field with the shared label and help text", () => {
+    expect(files["./App.tsx"]).toContain("Self-hosted server")
+    expect(files["./App.tsx"]).toMatch(
+      /Leave this empty to use Pulse Cloud\. If you run Pulse Community Edition, enter your server's address, such as\s+https:\/\/analytics\.example\.com\./,
+    )
+  })
+
   it("tells the user what Pulse collects before they install it", () => {
     expect(files["./pulse.ts"]).toContain('PRIVACY_URL = "https://docs.ciphera.net/pulse/privacy"')
     expect(files["./App.tsx"]).toMatch(/never stores IP addresses[\s\S]{0,200}href=\{PRIVACY_URL\}[\s\S]{0,120}What Pulse collects/)

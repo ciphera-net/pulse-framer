@@ -7,6 +7,7 @@ import {
   LOCATION,
   PRIVACY_URL,
   buildCustomCode,
+  checkServer,
   findPulseInstall,
   isValidDomain,
   normalizeDomain,
@@ -72,6 +73,7 @@ export function App() {
 
   const [editing, setEditing] = useState(false)
   const [domain, setDomain] = useState("")
+  const [server, setServer] = useState("")
   const [busy, setBusy] = useState(false)
 
   // Prefill the form from what is installed. The plugin never reads the project's publish info: Framer's code review
@@ -80,9 +82,10 @@ export function App() {
   useEffect(() => {
     if (install) {
       setDomain(install.domain)
+      setServer(install.server ?? "")
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [install?.domain])
+  }, [install?.domain, install?.server])
 
   const state: "error" | "loading" | "form" | "installed" | "disabled" =
     code === null
@@ -99,13 +102,13 @@ export function App() {
   const mainRef = useFittedHeight<HTMLElement>()
 
   const write = useCallback(
-    async (nextDomain: string | null) => {
+    async (nextDomain: string | null, nextServer: string | null = null) => {
       if (!code) return
       setBusy(true)
       try {
         const location = install?.location ?? LOCATION
         const existing = code[location]?.html
-        const html = nextDomain ? withPulse(existing, buildCustomCode(nextDomain)) : stripPulse(existing)
+        const html = nextDomain ? withPulse(existing, buildCustomCode(nextDomain, nextServer)) : stripPulse(existing)
         await framer.setCustomCode({ html, location })
         framer.notify(nextDomain ? `Pulse is tracking ${nextDomain}` : "Pulse removed from this site", {
           variant: "success",
@@ -183,6 +186,7 @@ export function App() {
             <div>
               <b>Active on {install.domain}</b>
               <small>Tag added at {locationLabel(install.location)}</small>
+              {install.server && <small>Self-hosted server: {install.server}</small>}
             </div>
           </div>
         </div>
@@ -195,6 +199,7 @@ export function App() {
 
   const normalized = normalizeDomain(domain)
   const valid = isValidDomain(normalized)
+  const serverCheck = checkServer(server)
   return (
     <main ref={mainRef} data-version={__PLUGIN_VERSION__}>
       <label className="field">
@@ -208,10 +213,29 @@ export function App() {
           onChange={(e) => setDomain(e.target.value)}
         />
       </label>
+      <label className="field">
+        Self-hosted server
+        <input
+          type="text"
+          value={server}
+          placeholder="https://analytics.example.com"
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(e) => setServer(e.target.value)}
+        />
+      </label>
+      {serverCheck.ok ? (
+        <p className="hint">
+          Leave this empty to use Pulse Cloud. If you run Pulse Community Edition, enter your server's address, such as
+          https://analytics.example.com.
+        </p>
+      ) : (
+        <p className="error">{serverCheck.message}</p>
+      )}
       <button
         className="framer-button-primary"
-        disabled={!allowed || !valid || busy}
-        onClick={() => void write(normalized)}
+        disabled={!allowed || !valid || !serverCheck.ok || busy}
+        onClick={() => void write(normalized, serverCheck.ok ? serverCheck.server : null)}
       >
         {install ? "Save" : "Install Pulse"}
       </button>

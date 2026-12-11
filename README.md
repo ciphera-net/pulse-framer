@@ -4,7 +4,8 @@ This is the official Framer plugin for [Pulse Analytics](https://pulse.ciphera.n
 Ciphera's privacy-first web analytics. It writes the Pulse tag into the site's
 custom code, on every published page, without opening Site Settings.
 
-- Type your site's domain and click **Install Pulse**. That completes the install.
+- Type your site's domain and click **Install Pulse**. That completes the install. If you run Pulse Community
+  Edition, enter your server's address in **Self-hosted server** too.
 - Scroll depth, outbound links, file downloads, and clicks, copies and form submits are each switched on or off in
   your site's settings in Pulse (Settings → General). The tag stays the same, so there is nothing to change here.
 - The panel shows what is installed and where, and notices when someone turns
@@ -26,6 +27,23 @@ It goes to **end of head**. Plugin versions before 1.1.0 could also write a seco
 script loads the interactions script by itself when your site's settings in Pulse ask for it.
 The plugin leaves custom code that is not Pulse's exactly as it was. Install,
 change and remove only ever touch the Pulse tags.
+
+## Pulse Community Edition
+
+If you run Pulse Community Edition on your own server, enter its address in
+**Self-hosted server**, for example `https://analytics.example.com`. The plugin
+then writes this tag, so the script loads from your server and the tracker sends
+events to it:
+
+```html
+<script defer data-domain="example.com" data-api="https://analytics.example.com" src="https://analytics.example.com/script.js"></script>
+```
+
+Leave the field empty to use Pulse Cloud, and the plugin writes the tag shown
+under "What it writes". The address must start with `https://` and have no
+path. If it does not fit, the panel says so under the field and the install
+button stays disabled. Once the tag is in place, the panel shows the server
+under the install status.
 
 ## Development
 
