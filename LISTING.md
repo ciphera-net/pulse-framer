@@ -67,7 +67,9 @@ listings should carry the independence disclaimer above. Questions go to
 creators@framer.com. Community terms let Framer hold or remove content at its
 discretion with no stated appeal path.
 
-**Version notes, 1.1.0 (paste into the publish form):** The clicks, copies and form submits toggle is gone. Your site's settings in Pulse decide those now, and the tag stays the same. Saving a domain removes the second tag that older versions of the plugin wrote.
+**Version notes, 1.2.0 (paste into the publish form):** A new Self-hosted server field. Leave it empty to keep using Pulse Cloud. If you run Pulse Community Edition, enter your server's address, and the tag loads the script from your server and sends your visits to it.
+
+**Version notes, 1.1.0:** The clicks, copies and form submits toggle is gone. Your site's settings in Pulse decide those now, and the tag stays the same. Saving a domain removes the second tag that older versions of the plugin wrote.
 
 **Tags:** Analytics, Integrations
 
